@@ -1,0 +1,9 @@
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.10.0,<3.0.0
+pandas>=2.2.0,<3.0.0
+numpy>=1.26.0,<3.0.0
+# Artifact was trained with scikit-learn 1.6.1; 1.9.x loads via predictor unpickle shim
+scikit-learn>=1.6.1,<2.0.0
+joblib>=1.4.0,<2.0.0
+httpx>=0.27.0
