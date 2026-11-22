@@ -1,0 +1,65 @@
+"use client"
+
+import { DemoBanner } from "@/components/admin/demo-banner"
+import { PageHeader } from "@/components/admin/page-header"
+import { RecordsTable } from "@/components/admin/records-table"
+import { Badge } from "@/components/ui/badge"
+import { demoPredictions } from "@/lib/admin-demo"
+
+const risks = ["Low Risk", "Medium Risk", "High Risk"]
+
+export default function HistoryPage() {
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeader
+        title="Prediction history"
+        description="Scores produced for the public form in this preview."
+      />
+      <DemoBanner note="Demo prediction history. Not loaded from FastAPI." />
+      <RecordsTable
+        rows={demoPredictions}
+        searchPlaceholder="Search prediction or applicant"
+        searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk}`}
+        filterLabel="All risk categories"
+        filterValue={(row) => row.risk}
+        filterOptions={risks}
+        columns={[
+          { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
+          { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },
+          { id: "class", header: "Predicted class", cell: (row) => row.prediction, sortValue: (row) => row.prediction },
+          {
+            id: "default",
+            header: "Default probability",
+            cell: (row) => `${row.defaultProbability.toFixed(2)}%`,
+            sortValue: (row) => row.defaultProbability,
+          },
+          {
+            id: "nonDefault",
+            header: "Non-default probability",
+            cell: (row) => `${row.nonDefaultProbability.toFixed(2)}%`,
+            sortValue: (row) => row.nonDefaultProbability,
+          },
+          {
+            id: "risk",
+            header: "Risk category",
+            cell: (row) => <Badge variant="outline">{row.risk}</Badge>,
+            sortValue: (row) => row.risk,
+          },
+          { id: "date", header: "Prediction date", cell: (row) => row.date, sortValue: (row) => row.date },
+        ]}
+        details={(row) => ({
+          title: row.id,
+          fields: [
+            { label: "Applicant", value: row.applicant },
+            { label: "Predicted class", value: row.prediction },
+            { label: "Default probability", value: `${row.defaultProbability.toFixed(2)}%` },
+            { label: "Non-default probability", value: `${row.nonDefaultProbability.toFixed(2)}%` },
+            { label: "Risk", value: row.risk },
+            { label: "Purpose", value: row.purpose },
+            { label: "Date", value: row.date },
+          ],
+        })}
+      />
+    </div>
+  )
+}
