@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,green \"tsx watch src/index.ts\" \"npm run dev --prefix ../frontend\"",
     "start": "tsx src/index.ts",
+    "prod": "concurrently -n backend,frontend -c blue,green \"npm start\" \"npm start --prefix ../frontend\"",
     "db:push": "prisma db push"
   },
   "dependencies": {
