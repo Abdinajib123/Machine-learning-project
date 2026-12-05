@@ -4,13 +4,14 @@
   "scripts": {
     "dev": "concurrently -n backend,frontend -c blue,green \"tsx watch src/index.ts\" \"npm run dev --prefix ../frontend\"",
     "start": "tsx src/index.ts",
-    "prod": "concurrently -n backend,frontend -c blue,green \"npm start\" \"npm start --prefix ../frontend\"",
+    "prod": "concurrently -n model,backend,frontend -c magenta,blue,green \"sh -c 'while true; do python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000; sleep 3; done'\" \"npm start\" \"npm start --prefix ../frontend\"",
     "db:push": "prisma db push"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
+    "concurrently": "^9.2.1",
     "express": "^5.1.0",
     "zod": "^4.1.13"
   },
@@ -18,7 +19,6 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.5",
     "@types/node": "^24.10.1",
-    "concurrently": "^9.2.1",
     "prisma": "^6.19.0",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
