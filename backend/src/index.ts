@@ -9,11 +9,15 @@ import { configurationRouter } from "./routes/configuration.routes"
 import { predictionRouter } from "./routes/prediction.routes"
 
 const app = express()
-const port = Number(process.env.PORT ?? 4000)
+const port = Number(process.env.PORT ?? 9000)
 
 app.use(
   cors({
-    origin: ["http://localhost:3000", "http://127.0.0.1:3000"],
+    origin: [
+      "http://localhost:1000",
+      "http://127.0.0.1:1000",
+      "http://164.68.97.146:1000",
+    ],
   }),
 )
 app.use(express.json())
@@ -39,7 +43,7 @@ async function start() {
     process.exit(1)
   }
 
-  app.listen(port, () => {
+  app.listen(port, "0.0.0.0", () => {
     console.log(`Server running on port ${port}`)
   })
 }

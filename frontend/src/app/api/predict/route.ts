@@ -1,4 +1,4 @@
-const API_URL = process.env.EXPRESS_URL ?? "http://127.0.0.1:4000"
+const API_URL = process.env.EXPRESS_URL ?? "http://127.0.0.1:9000"
 
 export async function POST(request: Request) {
   let body: unknown
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     return Response.json(
       {
         detail:
-          "Could not reach the Express API. Start it on port 4000. The model still runs on FastAPI port 8000.",
+          "Could not reach the Express API. Start it on port 9000. The model still runs on FastAPI port 8000.",
       },
       { status: 503 },
     )

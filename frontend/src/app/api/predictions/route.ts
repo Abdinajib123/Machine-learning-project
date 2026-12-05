@@ -1,6 +1,6 @@
 import axios from "axios"
 
-const API_URL = process.env.EXPRESS_URL ?? "http://127.0.0.1:4000"
+const API_URL = process.env.EXPRESS_URL ?? "http://127.0.0.1:9000"
 
 export async function GET() {
   try {
@@ -14,7 +14,7 @@ export async function GET() {
       )
     }
     return Response.json(
-      { detail: "Could not reach the Express API on port 4000." },
+      { detail: "Could not reach the Express API on port 9000." },
       { status: 503 },
     )
   }
