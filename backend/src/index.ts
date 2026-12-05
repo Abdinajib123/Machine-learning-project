@@ -3,6 +3,7 @@ import "dotenv/config"
 import cors from "cors"
 import express from "express"
 
+import { prisma } from "./lib/prisma"
 import { authRouter } from "./routes/auth.routes"
 import { configurationRouter } from "./routes/configuration.routes"
 import { predictionRouter } from "./routes/prediction.routes"
@@ -28,6 +29,19 @@ app.use(authRouter)
 app.use(predictionRouter)
 app.use(configurationRouter)
 
-app.listen(port, () => {
-  console.log(`Express API listening on http://127.0.0.1:${port}`)
-})
+async function start() {
+  try {
+    await prisma.$connect()
+    console.log("Database connection successful")
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Database connection failed"
+    console.error(message.replace(/mysql:\/\/\S+/gi, "mysql://***"))
+    process.exit(1)
+  }
+
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`)
+  })
+}
+
+start()
