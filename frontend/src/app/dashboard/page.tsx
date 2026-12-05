@@ -7,17 +7,14 @@ import { CategoryBars, ShareChart, TrendChart } from "@/components/admin/charts"
 import { RecordsTable } from "@/components/admin/records-table"
 import { StatCard } from "@/components/admin/stat-card"
 import { Badge } from "@/components/ui/badge"
-import {
-  countBy,
-  demoApplicants,
-  demoPredictions,
-  monthlyCounts,
-} from "@/lib/admin-demo"
+import { countBy, monthlyDefaults, usePredictions } from "@/lib/use-predictions"
 
 export default function DashboardPage() {
-  const highRisk = demoPredictions.filter((row) => row.risk === "High Risk").length
-  const recent = [...demoPredictions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
-  const defaultTrend = monthlyCounts(demoPredictions.filter((row) => row.prediction === "Default"))
+  const { rows, loading, error } = usePredictions()
+  const highRisk = rows.filter((row) => row.risk === "High Risk").length
+  const recent = rows.slice(0, 8)
+  const defaultTrend = monthlyDefaults(rows)
+  const countLabel = loading ? "…" : String(rows.length)
 
   return (
     <div className="flex flex-col gap-6">
@@ -52,17 +49,17 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={Users} label="Applicants" value={String(demoApplicants.length)} hint="Registered records" />
-        <StatCard icon={Sparkles} label="Predictions" value={String(demoPredictions.length)} hint="From the public form" />
-        <StatCard icon={ShieldAlert} label="High risk" value={String(highRisk)} hint="Flagged for review" />
+        <StatCard icon={Users} label="Applicants" value={countLabel} hint="Saved form submissions" />
+        <StatCard icon={Sparkles} label="Predictions" value={countLabel} hint="Stored in MySQL" />
+        <StatCard icon={ShieldAlert} label="High risk" value={loading ? "…" : String(highRisk)} hint="Flagged for review" />
         <StatCard icon={Gauge} label="Active model" value="Gradient Boosting" hint="Selected model" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <CategoryBars
           title="Loan purpose"
-          description="Purpose on the demo prediction list."
-          data={countBy(demoPredictions, (row) => row.purpose)}
+          description="Purpose on saved predictions."
+          data={countBy(rows, (row) => row.purpose)}
         />
         <TrendChart
           title="Default predictions"
@@ -71,15 +68,17 @@ export default function DashboardPage() {
         />
         <ShareChart
           title="Risk distribution"
-          description="Low, medium, and high risk in the demo list."
-          data={countBy(demoPredictions, (row) => row.risk)}
+          description="Low, medium, and high risk on saved predictions."
+          data={countBy(rows, (row) => row.risk)}
         />
       </div>
 
       <section className="flex flex-col gap-3">
         <div>
           <h3 className="text-base font-medium">Recent predictions</h3>
-          <p className="text-sm text-muted-foreground">Latest rows from the demo prediction list.</p>
+          <p className="text-sm text-muted-foreground">
+            {error ?? "Latest rows saved from the public form."}
+          </p>
         </div>
         <RecordsTable
           rows={recent}

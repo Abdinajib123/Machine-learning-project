@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Prediction {
+  id                     Int      @id @default(autoincrement())
+  personAge              Int      @map("person_age")
+  personIncome           Float    @map("person_income")
+  personHomeOwnership    String   @map("person_home_ownership") @db.VarChar(20)
+  personEmpLength        Float?   @map("person_emp_length")
+  loanIntent             String   @map("loan_intent") @db.VarChar(32)
+  loanGrade              String   @map("loan_grade") @db.VarChar(1)
+  loanAmnt               Float    @map("loan_amnt")
+  loanIntRate            Float?   @map("loan_int_rate")
+  cbPersonDefaultOnFile  String   @map("cb_person_default_on_file") @db.VarChar(1)
+  cbPersonCredHistLength Int      @map("cb_person_cred_hist_length")
+  loanPercentIncome      Float    @map("loan_percent_income")
+  prediction             Int
+  predictionLabel        String   @map("prediction_label") @db.VarChar(32)
+  defaultProbability     Float    @map("default_probability")
+  nonDefaultProbability  Float    @map("non_default_probability")
+  riskCategory           String   @map("risk_category") @db.VarChar(16)
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  @@map("predictions")
+}
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @map("role_name") @db.VarChar(80)
+  description String   @db.VarChar(255)
+  users       User[]
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("roles")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  fullName  String   @map("full_name") @db.VarChar(120)
+  email     String   @unique @db.VarChar(180)
+  password  String   @db.VarChar(255)
+  roleId    Int?     @map("role_id")
+  role      Role?    @relation(fields: [roleId], references: [id])
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("users")
+}

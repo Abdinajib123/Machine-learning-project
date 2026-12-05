@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/admin/page-header"
 import { RecordsTable } from "@/components/admin/records-table"
 import { KpiCard } from "@/components/admin/stat-card"
 import { Badge } from "@/components/ui/badge"
-import { countBy, demoPredictions } from "@/lib/admin-demo"
+import { countBy, usePredictions } from "@/lib/use-predictions"
 
 const riskOrder = ["Low Risk", "Medium Risk", "High Risk"] as const
 const riskIcons = {
@@ -17,17 +17,19 @@ const riskIcons = {
 }
 
 export default function PredictionAnalyticsPage() {
-  const defaults = demoPredictions.filter((row) => row.prediction === "Default").length
-  const risks = countBy(demoPredictions, (row) => row.risk)
+  const { rows, loading, error } = usePredictions()
+  const defaults = rows.filter((row) => row.prediction === "Default").length
+  const risks = countBy(rows, (row) => row.risk)
   const riskCounts = new Map(risks.map((item) => [item.name, item.value]))
+  const total = loading ? "…" : String(rows.length)
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeader title="Prediction analytics" />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <KpiCard icon={Sigma} label="Total predictions" value={String(demoPredictions.length)} />
-        <KpiCard icon={ShieldAlert} label="Default predictions" value={String(defaults)} />
-        <KpiCard icon={CircleCheck} label="Non-default predictions" value={String(demoPredictions.length - defaults)} />
+        <KpiCard icon={Sigma} label="Total predictions" value={total} />
+        <KpiCard icon={ShieldAlert} label="Default predictions" value={loading ? "…" : String(defaults)} />
+        <KpiCard icon={CircleCheck} label="Non-default predictions" value={loading ? "…" : String(rows.length - defaults)} />
         {riskOrder.map((name) => (
           <KpiCard key={name} icon={riskIcons[name]} label={name} value={String(riskCounts.get(name) ?? 0)} />
         ))}
@@ -35,13 +37,14 @@ export default function PredictionAnalyticsPage() {
       <div className="grid gap-3 lg:grid-cols-2">
         <CategoryBars
           title="Loan purpose"
-          description="Purpose on the demo form submissions."
-          data={countBy(demoPredictions, (row) => row.purpose)}
+          description="Purpose on saved predictions."
+          data={countBy(rows, (row) => row.purpose)}
         />
-        <ShareChart title="Risk distribution" description="Demo form submissions." data={risks} />
+        <ShareChart title="Risk distribution" description="Saved form submissions." data={risks} />
       </div>
+      {error ? <p className="text-sm text-muted-foreground">{error}</p> : null}
       <RecordsTable
-        rows={demoPredictions}
+        rows={rows}
         searchPlaceholder="Search prediction or applicant"
         searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk}`}
         columns={[

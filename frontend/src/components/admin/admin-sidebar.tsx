@@ -12,6 +12,9 @@ import {
   History,
   LayoutDashboard,
   LogOut,
+  Settings,
+  Shield,
+  UserRound,
   Users,
 } from "lucide-react"
 
@@ -42,6 +45,11 @@ const management = [
   { title: "Prediction History", href: "/dashboard/history", icon: History },
 ]
 
+const configuration = [
+  { title: "Roles", href: "/dashboard/configuration/roles", icon: Shield },
+  { title: "Users", href: "/dashboard/configuration/users", icon: UserRound },
+]
+
 const itemClass =
   "h-11 rounded-lg px-3.5 font-medium text-white/90 hover:!bg-white/12 hover:!text-white data-active:!bg-[#d6e6ff] data-active:!text-[#0d2244] data-active:hover:!bg-[#d6e6ff] data-active:hover:!text-[#0d2244]"
 
@@ -53,8 +61,10 @@ export function AdminSidebar() {
   const { openLogout } = useAdminUi()
   const analyticsActive = pathname.startsWith("/dashboard/analytics")
   const managementActive = management.some((item) => item.href === pathname)
+  const configurationActive = pathname.startsWith("/dashboard/configuration")
   const [analyticsOpen, setAnalyticsOpen] = useState(analyticsActive)
   const [managementOpen, setManagementOpen] = useState(managementActive)
+  const [configurationOpen, setConfigurationOpen] = useState(configurationActive)
 
   useEffect(() => {
     if (analyticsActive) setAnalyticsOpen(true)
@@ -63,6 +73,10 @@ export function AdminSidebar() {
   useEffect(() => {
     if (managementActive) setManagementOpen(true)
   }, [managementActive])
+
+  useEffect(() => {
+    if (configurationActive) setConfigurationOpen(true)
+  }, [configurationActive])
 
   return (
     <Sidebar collapsible="icon" className="border-none">
@@ -98,6 +112,15 @@ export function AdminSidebar() {
           active={managementActive}
           onToggle={() => setManagementOpen((open) => !open)}
           items={management}
+          pathname={pathname}
+        />
+        <Submenu
+          label="Configuration"
+          icon={Settings}
+          open={configurationOpen}
+          active={configurationActive}
+          onToggle={() => setConfigurationOpen((open) => !open)}
+          items={configuration}
           pathname={pathname}
         />
         <SidebarGroup className="p-0">

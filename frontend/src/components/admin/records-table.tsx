@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChevronLeft, ChevronRight, Eye, Search } from "lucide-react"
+import { ChevronLeft, ChevronRight, Eye, Pencil, Search, Trash2 } from "lucide-react"
 
 import { DetailSheet } from "@/components/admin/detail-sheet"
 import { Input } from "@/components/ui/input"
@@ -41,6 +41,8 @@ export function RecordsTable<T extends { id: string }>({
   filterValue,
   filterOptions,
   details,
+  onEdit,
+  onDelete,
   rowClassName,
 }: {
   rows: T[]
@@ -52,8 +54,11 @@ export function RecordsTable<T extends { id: string }>({
   filterValue?: (row: T) => string
   filterOptions?: string[]
   details?: (row: T) => { title: string; fields: { label: string; value: string }[] }
+  onEdit?: (row: T) => void
+  onDelete?: (row: T) => void
   rowClassName?: (row: T) => string
 }) {
+  const hasActions = Boolean(details || onEdit || onDelete)
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState("all")
   const [sort, setSort] = useState<{ id: string; direction: "asc" | "desc" } | null>(null)
@@ -180,7 +185,7 @@ export function RecordsTable<T extends { id: string }>({
                 )}
               </TableHead>
             ))}
-            {details ? (
+            {hasActions ? (
               <TableHead className="h-11 px-4 text-right text-xs font-semibold tracking-wide text-white uppercase">
                 Action
               </TableHead>
@@ -190,7 +195,7 @@ export function RecordsTable<T extends { id: string }>({
         <TableBody>
           {visible.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={columns.length + (details ? 1 : 0)} className="px-4 py-8 text-muted-foreground">
+              <TableCell colSpan={columns.length + (hasActions ? 1 : 0)} className="px-4 py-8 text-muted-foreground">
                 No matching records.
               </TableCell>
             </TableRow>
@@ -205,16 +210,40 @@ export function RecordsTable<T extends { id: string }>({
                     {column.cell(row)}
                   </TableCell>
                 ))}
-                {details ? (
+                {hasActions ? (
                   <TableCell className="px-4 py-3.5 text-right">
-                    <button
-                      type="button"
-                      aria-label={`View ${row.id}`}
-                      className="inline-flex size-8 items-center justify-center rounded-full text-[#1a3a66] hover:bg-[#e7eef8]"
-                      onClick={() => setOpenId(row.id)}
-                    >
-                      <Eye className="size-4" />
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-1">
+                      {details ? (
+                        <button
+                          type="button"
+                          aria-label={`View ${row.id}`}
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[#1a3a66] hover:bg-[#e7eef8]"
+                          onClick={() => setOpenId(row.id)}
+                        >
+                          <Eye className="size-4" />
+                        </button>
+                      ) : null}
+                      {onEdit ? (
+                        <button
+                          type="button"
+                          aria-label={`Edit ${row.id}`}
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[#1a3a66] hover:bg-[#e7eef8]"
+                          onClick={() => onEdit(row)}
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                      ) : null}
+                      {onDelete ? (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${row.id}`}
+                          className="inline-flex size-8 items-center justify-center rounded-full text-[#1a3a66] hover:bg-[#e7eef8]"
+                          onClick={() => onDelete(row)}
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      ) : null}
+                    </div>
                   </TableCell>
                 ) : null}
               </TableRow>
