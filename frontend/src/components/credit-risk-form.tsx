@@ -7,6 +7,7 @@ import { AlertCircle, LoaderCircle, ShieldCheck } from "lucide-react"
 import { getModelHealth, predictApplicant } from "@/api/axios"
 
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import {
   Field,
   FieldError,
@@ -39,7 +40,6 @@ import {
   type LoanIntent,
   type PredictionResponse,
 } from "@/lib/credit-risk"
-import { cn } from "@/lib/utils"
 
 type HealthState =
   | { kind: "loading" }
@@ -368,7 +368,13 @@ export function CreditRiskForm() {
           <Button type="button" variant="ghost" className="h-11" onClick={clearForm}>
             Clear
           </Button>
-          <Button type="submit" className="h-11 sm:ml-auto sm:min-w-36" disabled={pending}>
+          <Button
+            type="submit"
+            className={cn(
+              "h-11 sm:ml-auto sm:min-w-36 bg-[#0d2244] text-white hover:bg-[#1a3a66]",
+            )}
+            disabled={pending}
+          >
             {pending ? (
               <>
                 <LoaderCircle className="animate-spin" />

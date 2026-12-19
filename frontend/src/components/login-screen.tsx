@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import axios from "axios"
@@ -113,7 +114,7 @@ export function LoginScreen() {
       <main className="flex items-center justify-center bg-[oklch(0.975_0.006_250)] px-5 py-10">
         <div className="w-full max-w-[26rem]">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
-            <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-[#1a3a66] text-white">
+            <span className="inline-flex size-10 items-center justify-center rounded-2xl bg-[#0d2244] text-white">
               <ShieldCheck className="size-5" />
             </span>
             <span className="text-base font-semibold text-[#0d2244]">Credit Risk</span>
@@ -178,6 +179,12 @@ export function LoginScreen() {
               {pending ? "Signing in…" : "Sign in"}
             </Button>
           </form>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            <Link href="/" className="font-medium text-[#1a3a66] underline-offset-4 hover:underline">
+              ← Back to home
+            </Link>
+          </p>
         </div>
       </main>
     </div>

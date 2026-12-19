@@ -14,7 +14,7 @@ export function KpiCard({
 }) {
   return (
     <div className="flex items-center gap-3 rounded-xl border bg-white px-4 py-3.5">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#e7eef8] text-[#1a3a66]">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#0d2244] text-white">
         <Icon className="size-4" />
       </span>
       <div className="min-w-0">
@@ -52,7 +52,7 @@ export function StatCard({
           {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
         </div>
         {Icon ? (
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#1a3a66] text-white">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#0d2244] text-white">
             <Icon className="size-5" />
           </span>
         ) : null}
