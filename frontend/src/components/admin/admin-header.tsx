@@ -24,6 +24,8 @@ const titles: Record<string, string> = {
   "/dashboard/applicants": "Applicants",
   "/dashboard/history": "Prediction History",
   "/dashboard/reports": "Reports",
+  "/dashboard/configuration/roles": "Roles",
+  "/dashboard/configuration/users": "Users",
   "/dashboard/settings": "Settings",
   "/dashboard/profile": "My Profile",
 }

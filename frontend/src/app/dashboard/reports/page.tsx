@@ -12,7 +12,7 @@ const reports = [
   },
   {
     title: "Prediction analytics report",
-    description: "Demo scores from the public form, kept apart from the training set.",
+    description: "Scores saved from the public form.",
   },
   {
     title: "Model performance report",

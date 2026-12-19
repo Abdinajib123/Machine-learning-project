@@ -1,7 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import axios from "axios"
 import { AlertCircle, LoaderCircle, ShieldCheck } from "lucide-react"
+
+import { getModelHealth, predictApplicant } from "@/api/axios"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -58,15 +61,14 @@ export function CreditRiskForm() {
 
   useEffect(() => {
     let cancelled = false
-    fetch("/api/health")
-      .then(async (response) => {
-        const payload = (await response.json()) as { model_ready?: boolean }
+    getModelHealth()
+      .then(({ data }) => {
         if (cancelled) return
-        if (!response.ok || payload.model_ready === undefined) {
+        if (data.model_ready === undefined) {
           setHealth({ kind: "offline" })
           return
         }
-        setHealth({ kind: "ready", modelReady: Boolean(payload.model_ready) })
+        setHealth({ kind: "ready", modelReady: Boolean(data.model_ready) })
       })
       .catch(() => {
         if (!cancelled) setHealth({ kind: "offline" })
@@ -139,20 +141,14 @@ export function CreditRiskForm() {
     setPending(true)
     setRequestError(null)
     try {
-      const response = await fetch("/api/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      })
-      const payload: unknown = await response.json().catch(() => null)
-      if (!response.ok) {
-        setResult(null)
-        setRequestError(apiErrorMessage(payload))
+      const { data } = await predictApplicant(parsed.data)
+      setResult(data)
+    } catch (error) {
+      setResult(null)
+      if (axios.isAxiosError(error)) {
+        setRequestError(apiErrorMessage(error.response?.data))
         return
       }
-      setResult(payload as PredictionResponse)
-    } catch {
-      setResult(null)
       setRequestError("The request to the prediction API failed.")
     } finally {
       setPending(false)
