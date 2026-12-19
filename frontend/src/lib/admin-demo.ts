@@ -126,6 +126,9 @@ export function monthlyCounts(rows: DemoPrediction[]) {
     .map(([month, predictions]) => ({ month, predictions }))
 }
 
+export const DEMO_LABEL =
+  "Academic demo data for the dashboard UI. Figures illustrate structure, not live production metrics."
+
 export const ILLUSTRATIVE_NOTE =
   "Illustrative shape only. Exact bin counts from the training file were not stored with this app."
 
