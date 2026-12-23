@@ -60,7 +60,7 @@ export function FeaturesSection() {
               key={title}
               className="group rounded-2xl border border-[#dce6f2] bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
             >
-              <span className="inline-flex size-12 items-center justify-center rounded-xl bg-[#eef6ff] text-[#1a73c7] transition-colors group-hover:bg-[#1a73c7] group-hover:text-white">
+              <span className="inline-flex size-12 items-center justify-center rounded-xl bg-[#1a3a66] text-white">
                 <Icon className="size-6" aria-hidden />
               </span>
               <h3 className="mt-5 text-lg font-bold text-[#0b1f3f]">{title}</h3>
