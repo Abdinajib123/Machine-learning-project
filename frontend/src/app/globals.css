@@ -126,5 +126,7 @@
   }
   html {
     @apply font-sans;
+    /* ~125% browser zoom at 100% zoom (16px → 20px rem base) */
+    font-size: 125%;
   }
 }

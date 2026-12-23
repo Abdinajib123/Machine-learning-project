@@ -21,20 +21,20 @@ export function HeroSection() {
       <HeroBgLayer />
 
       <div className="relative mx-auto flex min-h-[min(420px,72vh)] max-w-[82rem] flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
-        <div className="relative z-10 mx-auto w-full max-w-[40rem] text-center lg:max-w-[44rem]">
+        <div className="relative z-10 mx-auto w-full max-w-[40rem] text-center lg:max-w-[58rem]">
             <p className="inline-flex items-center gap-2.5 rounded-full border border-[#b8d4f0] bg-white/90 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1a73c7] shadow-sm sm:text-[11px]">
               <Sparkles className="size-3.5 shrink-0 text-[#1a73c7]" aria-hidden />
               AI-Powered Credit Risk Prediction
             </p>
 
             <h1 className="mt-7 text-[1.85rem] font-extrabold leading-[1.15] tracking-tight text-[#0b1f3f] sm:text-[2.25rem] lg:text-[2.65rem]">
-              Understand Credit Risk.
-              <br />
-              Make <span className="text-[#1a73c7]">Better Decisions.</span>
+              <span className="block lg:whitespace-nowrap">Understand Credit Risk. Make</span>
+              <span className="block text-[#1a73c7] lg:whitespace-nowrap">Better Decisions.</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[36rem] text-[14px] leading-[1.75] text-[#5a6b82] sm:text-[15px] sm:leading-[1.8]">
+            <p className="mx-auto mt-5 max-w-[34rem] text-[14px] leading-[1.75] text-[#5a6b82] sm:max-w-[36rem] sm:text-[15px] sm:leading-[1.8]">
               Predict loan default risk quickly and accurately using an AI-powered, data-driven
+              <br />
               model, helping lenders make smarter and safer lending decisions.
             </p>
 
