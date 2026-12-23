@@ -3,10 +3,17 @@
 import { useEffect, useState } from "react"
 import axios from "axios"
 import { AlertCircle, LoaderCircle, ShieldCheck } from "lucide-react"
+import { Cell, Pie, PieChart } from "recharts"
 
 import { getModelHealth, predictApplicant } from "@/api/axios"
 
 import { Button } from "@/components/ui/button"
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart"
 import { cn } from "@/lib/utils"
 import {
   Field,
@@ -46,7 +53,7 @@ type HealthState =
   | { kind: "ready"; modelReady: boolean }
   | { kind: "offline" }
 
-const controlClass = "h-11 bg-background"
+const controlClass = "h-11 bg-white"
 
 export function CreditRiskForm() {
   const [values, setValues] = useState<ApplicantFormValues>(EMPTY_APPLICANT)
@@ -55,6 +62,7 @@ export function CreditRiskForm() {
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<PredictionResponse | null>(null)
   const [requestError, setRequestError] = useState<string | null>(null)
+  const [showResults, setShowResults] = useState(false)
   const [health, setHealth] = useState<HealthState>({ kind: "loading" })
 
   const suggested = suggestedSharePercent(values.person_income, values.loan_amnt)
@@ -114,6 +122,7 @@ export function CreditRiskForm() {
     setErrors({})
     setResult(null)
     setRequestError(null)
+    setShowResults(false)
   }
 
   function useCalculatedShare() {
@@ -138,6 +147,7 @@ export function CreditRiskForm() {
       return
     }
 
+    setShowResults(true)
     setPending(true)
     setRequestError(null)
     try {
@@ -158,17 +168,25 @@ export function CreditRiskForm() {
   const grades = Object.keys(LOAN_GRADE) as LoanGrade[]
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-8 sm:py-12">
-      <div className="flex items-center justify-between gap-4">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
+      <div className="mb-5 flex items-center justify-between gap-4 lg:max-w-xl">
         <h1 className="text-2xl font-semibold tracking-tight">Credit risk</h1>
         <ModelStatus health={health} />
       </div>
 
-      <form
-        onSubmit={onSubmit}
-        autoComplete="off"
-        className="overflow-hidden rounded-2xl border bg-card shadow-sm"
+      <div
+        className={cn(
+          "items-start gap-8",
+          showResults
+            ? "grid lg:grid-cols-[minmax(0,36rem)_minmax(260px,22rem)] lg:justify-center"
+            : "flex justify-center",
+        )}
       >
+        <form
+          onSubmit={onSubmit}
+          autoComplete="off"
+          className="w-full max-w-xl shrink-0 overflow-hidden rounded-2xl border bg-white shadow-sm"
+        >
         <div className="flex flex-col gap-8 p-5 sm:p-7">
           <FieldSet>
             <SectionHeading>Applicant</SectionHeading>
@@ -300,8 +318,8 @@ export function CreditRiskForm() {
                         className={cn(
                           "h-11 rounded-lg border text-sm font-medium transition-colors",
                           selected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-border bg-background hover:bg-muted",
+                            ? "border-[#0d2244] bg-[#0d2244] text-white"
+                            : "border-border bg-white hover:bg-muted/60",
                         )}
                       >
                         {grade}
@@ -322,8 +340,12 @@ export function CreditRiskForm() {
                 <div className="grid grid-cols-2 gap-1.5">
                   <Button
                     type="button"
-                    variant={values.cb_person_default_on_file === "N" ? "default" : "outline"}
-                    className="h-11"
+                    variant="outline"
+                    className={cn(
+                      "h-11",
+                      values.cb_person_default_on_file === "N" &&
+                        "border-[#0d2244] bg-[#0d2244] text-white hover:bg-[#1a3a66] hover:text-white",
+                    )}
                     aria-pressed={values.cb_person_default_on_file === "N"}
                     onClick={() =>
                       update("cb_person_default_on_file", "N" satisfies DefaultOnFile)
@@ -385,13 +407,14 @@ export function CreditRiskForm() {
             )}
           </Button>
         </div>
+        </form>
 
-        {pending || requestError || result ? (
-          <div className="border-t p-5 sm:p-7">
-            <ResultBlock result={result} error={requestError} pending={pending} />
-          </div>
+        {showResults ? (
+          <aside className="w-full rounded-2xl border border-[#e3eaf3] bg-gradient-to-b from-white to-[#f6f9fc] p-5 shadow-md sm:p-6 lg:sticky lg:top-24">
+            <ResultPanel result={result} error={requestError} pending={pending} />
+          </aside>
         ) : null}
-      </form>
+      </div>
     </div>
   )
 }
@@ -498,7 +521,7 @@ function ChoiceField<T extends string>({
   )
 }
 
-function ResultBlock({
+function ResultPanel({
   result,
   error,
   pending,
@@ -509,18 +532,26 @@ function ResultBlock({
 }) {
   if (pending) {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <LoaderCircle className="size-4 animate-spin" />
-        Scoring this applicant
-      </p>
+      <div className="flex flex-col items-center gap-4 py-6 text-center">
+        <div className="relative flex size-28 items-center justify-center rounded-full border-4 border-[#e8eef5] border-t-[#1a3a66]">
+          <LoaderCircle className="size-8 animate-spin text-[#1a3a66]" />
+        </div>
+        <div>
+          <p className="text-sm font-medium text-[#0d2244]">Scoring applicant</p>
+          <p className="mt-1 text-xs text-muted-foreground">This usually takes a moment</p>
+        </div>
+      </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
-        <AlertCircle className="mt-0.5 size-4 shrink-0" />
-        <p>{error}</p>
+      <div className="flex flex-col gap-3 py-2">
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Result</p>
+        <div className="flex gap-2 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <p>{error}</p>
+        </div>
       </div>
     )
   }
@@ -528,36 +559,93 @@ function ResultBlock({
   if (!result) return null
 
   const tone = riskTone(result.risk_category)
-  const width = Math.max(0, Math.min(100, result.default_probability))
+  const defaultSlice = "#e11d48"
+  const nonDefaultSlice = "#0d2244"
+  const pieData = [
+    { name: "default", label: "Default", value: result.default_probability, fill: defaultSlice },
+    {
+      name: "safe",
+      label: "Non-default",
+      value: result.non_default_probability,
+      fill: nonDefaultSlice,
+    },
+  ]
+  const chartConfig = {
+    default: { label: "Default", color: defaultSlice },
+    safe: { label: "Non-default", color: nonDefaultSlice },
+  } satisfies ChartConfig
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-end justify-between gap-4">
+    <div className="flex flex-col gap-5">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={cn("text-sm font-medium", tone.text)}>{result.risk_category}</p>
-          <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums">
-            {result.default_probability.toFixed(1)}
-            <span className="text-2xl text-muted-foreground">%</span>
-          </p>
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Result</p>
+          <p className={cn("mt-2 text-sm font-semibold", tone.text)}>{result.risk_category}</p>
         </div>
-        <p className="pb-1 text-sm text-muted-foreground">{result.prediction_label}</p>
+        <span
+          className={cn(
+            "rounded-full px-2.5 py-1 text-xs font-medium",
+            result.prediction_label === "Default"
+              ? "bg-rose-100 text-rose-800"
+              : "bg-emerald-100 text-emerald-800",
+          )}
+        >
+          {result.prediction_label}
+        </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-muted">
-        <div className={cn("h-full rounded-full", tone.bar)} style={{ width: `${width}%` }} />
+
+      <div className="relative mx-auto w-full max-w-[248px]">
+        <ChartContainer config={chartConfig} className="aspect-square h-[248px] w-full">
+          <PieChart>
+            <ChartTooltip content={<ChartTooltipContent nameKey="label" />} />
+            <Pie
+              data={pieData}
+              dataKey="value"
+              nameKey="label"
+              innerRadius={68}
+              outerRadius={98}
+              strokeWidth={5}
+              stroke="#ffffff"
+              paddingAngle={3}
+            >
+              {pieData.map((entry) => (
+                <Cell key={entry.name} fill={entry.fill} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-1">
+          <span className="text-3xl font-semibold tracking-tight text-[#0d2244] tabular-nums">
+            {result.default_probability.toFixed(1)}%
+          </span>
+          <span className="text-xs text-muted-foreground">default</span>
+        </div>
       </div>
-      <p className="text-sm text-muted-foreground">
-        Chance of staying current: {result.non_default_probability.toFixed(1)}%
-      </p>
+
+      <dl className="grid grid-cols-2 gap-2.5 text-sm">
+        <div className="rounded-xl border border-[#e3eaf3] bg-white px-3 py-2.5 shadow-sm">
+          <dt className="text-xs text-muted-foreground">Default</dt>
+          <dd className="mt-0.5 font-semibold text-[#0d2244] tabular-nums">
+            {result.default_probability.toFixed(1)}%
+          </dd>
+        </div>
+        <div className="rounded-xl border border-[#e3eaf3] bg-white px-3 py-2.5 shadow-sm">
+          <dt className="text-xs text-muted-foreground">Non-default</dt>
+          <dd className="mt-0.5 font-semibold text-[#0d2244] tabular-nums">
+            {result.non_default_probability.toFixed(1)}%
+          </dd>
+        </div>
+      </dl>
     </div>
   )
 }
 
 function riskTone(category: string) {
   if (category === "Low Risk") {
-    return { text: "text-emerald-700", bar: "bg-emerald-600" }
+    return { text: "text-emerald-700" }
   }
   if (category === "Medium Risk") {
-    return { text: "text-amber-700", bar: "bg-amber-500" }
+    return { text: "text-amber-700" }
   }
-  return { text: "text-rose-700", bar: "bg-rose-600" }
+  return { text: "text-rose-700" }
 }

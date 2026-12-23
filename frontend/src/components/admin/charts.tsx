@@ -101,13 +101,13 @@ export function CategoryBars({
   data: { name: string; value: number }[]
 }) {
   return (
-    <Card className="h-full rounded-2xl shadow-none">
+    <Card className="relative z-0 rounded-2xl shadow-none">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={barConfig} className="aspect-auto h-56 w-full">
+        <ChartContainer config={barConfig} className="aspect-auto h-56 w-full min-h-56">
           <BarChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="name" tickLine={false} axisLine={false} interval={0} />

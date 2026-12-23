@@ -44,11 +44,15 @@ export function RecordsTable<T extends { id: string }>({
   onEdit,
   onDelete,
   rowClassName,
+  pagination = true,
+  initialPageSize = 10,
 }: {
   rows: T[]
   columns: Column<T>[]
   searchText: (row: T) => string
   searchPlaceholder: string
+  pagination?: boolean
+  initialPageSize?: number
   searchId?: string
   filterLabel?: string
   filterValue?: (row: T) => string
@@ -63,7 +67,7 @@ export function RecordsTable<T extends { id: string }>({
   const [filter, setFilter] = useState("all")
   const [sort, setSort] = useState<{ id: string; direction: "asc" | "desc" } | null>(null)
   const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [pageSize, setPageSize] = useState(initialPageSize)
   const [openId, setOpenId] = useState<string | null>(null)
 
   const filtered = useMemo(() => {
@@ -87,12 +91,12 @@ export function RecordsTable<T extends { id: string }>({
     return next
   }, [columns, filter, filterValue, query, rows, searchText, sort])
 
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const currentPage = Math.min(page, pages)
-  const start = filtered.length === 0 ? 0 : (currentPage - 1) * pageSize
-  const visible = filtered.slice(start, start + pageSize)
-  const rangeStart = filtered.length === 0 ? 0 : start + 1
-  const rangeEnd = start + visible.length
+  const pages = pagination ? Math.max(1, Math.ceil(filtered.length / pageSize)) : 1
+  const currentPage = pagination ? Math.min(page, pages) : 1
+  const start = pagination && filtered.length > 0 ? (currentPage - 1) * pageSize : 0
+  const visible = pagination ? filtered.slice(start, start + pageSize) : filtered
+  const rangeStart = filtered.length === 0 ? 0 : pagination ? start + 1 : 1
+  const rangeEnd = pagination ? start + visible.length : filtered.length
   const selected = rows.find((row) => row.id === openId)
   const detail = selected && details ? details(selected) : null
 
@@ -106,29 +110,37 @@ export function RecordsTable<T extends { id: string }>({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Show</span>
-          <Select
-            value={String(pageSize)}
-            items={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
-            onValueChange={(value) => {
-              setPageSize(Number(value ?? 10))
-              setPage(1)
-            }}
-          >
-            <SelectTrigger className="h-9 w-20" aria-label="Rows per page">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PAGE_SIZES.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {size}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {pagination ? (
+            <>
+              <span className="text-sm text-muted-foreground">Show</span>
+              <Select
+                value={String(pageSize)}
+                items={PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+                onValueChange={(value) => {
+                  setPageSize(Number(value ?? 10))
+                  setPage(1)
+                }}
+              >
+                <SelectTrigger className="h-9 w-20" aria-label="Rows per page">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZES.map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </>
+          ) : (
+            <span className="text-sm text-muted-foreground">
+              {filtered.length} model{filtered.length === 1 ? "" : "s"}
+            </span>
+          )}
           {filterOptions && filterOptions.length > 0 ? (
             <Select
               value={filter}
@@ -256,29 +268,31 @@ export function RecordsTable<T extends { id: string }>({
         <p>
           {rangeStart}-{rangeEnd} of {filtered.length}
         </p>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Previous page"
-            disabled={currentPage <= 1}
-            className="inline-flex size-8 items-center justify-center rounded-lg border bg-card disabled:opacity-40"
-            onClick={() => setPage((value) => Math.max(1, value - 1))}
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <span className="rounded-lg border bg-card px-3 py-1 text-foreground">
-            {currentPage} of {pages}
-          </span>
-          <button
-            type="button"
-            aria-label="Next page"
-            disabled={currentPage >= pages}
-            className="inline-flex size-8 items-center justify-center rounded-lg border bg-card disabled:opacity-40"
-            onClick={() => setPage((value) => value + 1)}
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
+        {pagination ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Previous page"
+              disabled={currentPage <= 1}
+              className="inline-flex size-8 items-center justify-center rounded-lg border bg-card disabled:opacity-40"
+              onClick={() => setPage((value) => Math.max(1, value - 1))}
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <span className="rounded-lg border bg-card px-3 py-1 text-foreground">
+              {currentPage} of {pages}
+            </span>
+            <button
+              type="button"
+              aria-label="Next page"
+              disabled={currentPage >= pages}
+              className="inline-flex size-8 items-center justify-center rounded-lg border bg-card disabled:opacity-40"
+              onClick={() => setPage((value) => value + 1)}
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <DetailSheet

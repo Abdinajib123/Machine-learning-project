@@ -1,0 +1,204 @@
+{
+  "sourceFile": "credit_risk_dataset.csv",
+  "generatedFrom": "credit_risk_dataset.csv",
+  "summary": {
+    "originalRecords": 32581,
+    "cleanedRecords": 32409,
+    "rowsRemoved": 172,
+    "duplicateRowsRemoved": 165,
+    "originalFeatures": 12,
+    "target": "loan_status"
+  },
+  "outlierRemoval": {
+    "ageOver100": 5,
+    "employmentOver60": 2,
+    "employmentGteAge": 2,
+    "totalRemoved": 7
+  },
+  "cleaningNote": "Drop duplicate rows, then remove rows with age > 100, employment length > 60, or employment length \u2265 age. Income and loan amount extremes are kept.",
+  "classBalance": [
+    {
+      "name": "Default",
+      "value": 21.87,
+      "count": 7088
+    },
+    {
+      "name": "Non-default",
+      "value": 78.13,
+      "count": 25321
+    }
+  ],
+  "loanPurpose": [
+    {
+      "name": "Education",
+      "value": 19.78,
+      "count": 6409
+    },
+    {
+      "name": "Medical",
+      "value": 18.64,
+      "count": 6042
+    },
+    {
+      "name": "Venture",
+      "value": 17.52,
+      "count": 5679
+    },
+    {
+      "name": "Personal",
+      "value": 16.96,
+      "count": 5496
+    },
+    {
+      "name": "Debt consolidation",
+      "value": 16.01,
+      "count": 5189
+    },
+    {
+      "name": "Home improvement",
+      "value": 11.09,
+      "count": 3594
+    }
+  ],
+  "loanGrade": [
+    {
+      "name": "A",
+      "value": 33.02,
+      "count": 10702
+    },
+    {
+      "name": "B",
+      "value": 32.04,
+      "count": 10384
+    },
+    {
+      "name": "C",
+      "value": 19.86,
+      "count": 6436
+    },
+    {
+      "name": "D",
+      "value": 11.17,
+      "count": 3619
+    },
+    {
+      "name": "E",
+      "value": 2.97,
+      "count": 963
+    },
+    {
+      "name": "F",
+      "value": 0.74,
+      "count": 241
+    },
+    {
+      "name": "G",
+      "value": 0.2,
+      "count": 64
+    }
+  ],
+  "ageBands": [
+    {
+      "name": "20s",
+      "value": 72.08,
+      "count": 23362
+    },
+    {
+      "name": "30s",
+      "value": 22.5,
+      "count": 7291
+    },
+    {
+      "name": "40s",
+      "value": 4.38,
+      "count": 1421
+    },
+    {
+      "name": "50s",
+      "value": 0.79,
+      "count": 255
+    },
+    {
+      "name": "60+",
+      "value": 0.25,
+      "count": 80
+    }
+  ],
+  "incomeBands": [
+    {
+      "name": "<40k",
+      "value": 26.44,
+      "count": 8568
+    },
+    {
+      "name": "40\u201370k",
+      "value": 39.66,
+      "count": 12852
+    },
+    {
+      "name": "70\u2013100k",
+      "value": 19.88,
+      "count": 6442
+    },
+    {
+      "name": "100k+",
+      "value": 14.03,
+      "count": 4547
+    }
+  ],
+  "loanAmountBands": [
+    {
+      "name": "<10k",
+      "value": 57.89,
+      "count": 18761
+    },
+    {
+      "name": "10\u201315k",
+      "value": 22.35,
+      "count": 7244
+    },
+    {
+      "name": "15\u201320k",
+      "value": 10.07,
+      "count": 3264
+    },
+    {
+      "name": "20k+",
+      "value": 9.69,
+      "count": 3140
+    }
+  ],
+  "homeOwnership": [
+    {
+      "name": "Rent",
+      "value": 50.52,
+      "count": 16374
+    },
+    {
+      "name": "Mortgage",
+      "value": 41.24,
+      "count": 13366
+    },
+    {
+      "name": "Own",
+      "value": 7.91,
+      "count": 2563
+    },
+    {
+      "name": "Other",
+      "value": 0.33,
+      "count": 106
+    }
+  ],
+  "missingValues": {
+    "onCleanedRows": {
+      "person_emp_length": 887,
+      "loan_int_rate": 3094
+    },
+    "onOriginalRows": {
+      "person_emp_length": 895,
+      "loan_int_rate": 3116
+    },
+    "imputationNote": "Training uses median imputation for person_emp_length and loan_int_rate before model fitting."
+  }
+}

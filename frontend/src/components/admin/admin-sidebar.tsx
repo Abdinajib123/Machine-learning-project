@@ -56,27 +56,30 @@ const itemClass =
 const subClass =
   "h-9 rounded-lg px-2.5 text-white/80 hover:!bg-white/12 hover:!text-white data-active:!bg-[#d6e6ff] data-active:!text-[#0d2244] [&>svg]:text-current"
 
+type SubmenuId = "analytics" | "management" | "configuration"
+
+function activeSubmenu(pathname: string): SubmenuId | null {
+  if (pathname.startsWith("/dashboard/analytics")) return "analytics"
+  if (management.some((item) => item.href === pathname)) return "management"
+  if (pathname.startsWith("/dashboard/configuration")) return "configuration"
+  return null
+}
+
 export function AdminSidebar() {
   const pathname = usePathname()
   const { openLogout } = useAdminUi()
   const analyticsActive = pathname.startsWith("/dashboard/analytics")
   const managementActive = management.some((item) => item.href === pathname)
   const configurationActive = pathname.startsWith("/dashboard/configuration")
-  const [analyticsOpen, setAnalyticsOpen] = useState(analyticsActive)
-  const [managementOpen, setManagementOpen] = useState(managementActive)
-  const [configurationOpen, setConfigurationOpen] = useState(configurationActive)
+  const [openSection, setOpenSection] = useState<SubmenuId | null>(() => activeSubmenu(pathname))
 
   useEffect(() => {
-    if (analyticsActive) setAnalyticsOpen(true)
-  }, [analyticsActive])
+    setOpenSection(activeSubmenu(pathname))
+  }, [pathname])
 
-  useEffect(() => {
-    if (managementActive) setManagementOpen(true)
-  }, [managementActive])
-
-  useEffect(() => {
-    if (configurationActive) setConfigurationOpen(true)
-  }, [configurationActive])
+  function toggleSection(id: SubmenuId) {
+    setOpenSection((current) => (current === id ? null : id))
+  }
 
   return (
     <Sidebar collapsible="icon" className="border-none">
@@ -99,27 +102,27 @@ export function AdminSidebar() {
         <Submenu
           label="Analytics"
           icon={ChartColumn}
-          open={analyticsOpen}
+          open={openSection === "analytics"}
           active={analyticsActive}
-          onToggle={() => setAnalyticsOpen((open) => !open)}
+          onToggle={() => toggleSection("analytics")}
           items={analytics}
           pathname={pathname}
         />
         <Submenu
           label="Management"
           icon={Briefcase}
-          open={managementOpen}
+          open={openSection === "management"}
           active={managementActive}
-          onToggle={() => setManagementOpen((open) => !open)}
+          onToggle={() => toggleSection("management")}
           items={management}
           pathname={pathname}
         />
         <Submenu
           label="Configuration"
           icon={Settings}
-          open={configurationOpen}
+          open={openSection === "configuration"}
           active={configurationActive}
-          onToggle={() => setConfigurationOpen((open) => !open)}
+          onToggle={() => toggleSection("configuration")}
           items={configuration}
           pathname={pathname}
         />
