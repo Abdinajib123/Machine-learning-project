@@ -29,6 +29,8 @@ app.add_middleware(
         "http://localhost:1000",
         "http://127.0.0.1:1000",
         "http://164.68.97.146:1000",
+        "https://creditrisk.deeroinstitute.com",
+        "http://creditrisk.deeroinstitute.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
