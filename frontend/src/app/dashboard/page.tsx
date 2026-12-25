@@ -85,6 +85,11 @@ export default function DashboardPage() {
           searchId="recent-predictions-search"
           searchPlaceholder="Search prediction or applicant"
           searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade}`}
+          filters={[
+            { id: "risk", label: "All risk categories", value: (row) => row.risk, options: ["Low Risk", "Moderate Risk", "High Risk"] },
+            { id: "class", label: "All predicted classes", value: (row) => row.prediction, options: ["Default", "Non-Default"] },
+            { id: "grade", label: "All grades", value: (row) => row.grade, options: ["A", "B", "C", "D", "E", "F", "G"] },
+          ]}
           columns={[
             { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
             { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },

@@ -2,11 +2,16 @@
 
 import { PageHeader } from "@/components/admin/page-header"
 import { RecordsTable } from "@/components/admin/records-table"
+import { HOME_OWNERSHIP, LOAN_INTENT } from "@/lib/credit-risk"
 import { usePredictions } from "@/lib/use-predictions"
+
+const grades = ["A", "B", "C", "D", "E", "F", "G"]
+const risks = ["Low Risk", "Moderate Risk", "High Risk"]
 
 export default function ApplicantsPage() {
   const { rows, loading, error } = usePredictions()
-  const purposes = [...new Set(rows.map((row) => row.purpose))]
+  const purposes = [...new Set([...Object.values(LOAN_INTENT), ...rows.map((row) => row.purpose)])]
+  const homes = [...new Set([...Object.values(HOME_OWNERSHIP), ...rows.map((row) => row.home)])]
 
   return (
     <div className="flex flex-col gap-5">
@@ -20,10 +25,13 @@ export default function ApplicantsPage() {
         <RecordsTable
           rows={rows}
           searchPlaceholder="Search applicant, purpose, or home"
-          searchText={(row) => `${row.id} ${row.applicant} ${row.purpose} ${row.home} ${row.grade}`}
-          filterLabel="All purposes"
-          filterValue={(row) => row.purpose}
-          filterOptions={purposes}
+          searchText={(row) => `${row.id} ${row.applicant} ${row.purpose} ${row.home} ${row.grade} ${row.risk}`}
+          filters={[
+            { id: "purpose", label: "All purposes", value: (row) => row.purpose, options: purposes },
+            { id: "grade", label: "All grades", value: (row) => row.grade, options: grades },
+            { id: "home", label: "All homes", value: (row) => row.home, options: homes },
+            { id: "risk", label: "All risk categories", value: (row) => row.risk, options: risks },
+          ]}
           columns={[
             { id: "id", header: "Applicant ID", cell: (row) => row.applicant, sortValue: (row) => row.applicant },
             { id: "age", header: "Age", cell: (row) => row.age, sortValue: (row) => row.age },

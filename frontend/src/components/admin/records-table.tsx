@@ -31,6 +31,13 @@ export type Column<T> = {
 
 const PAGE_SIZES = [5, 10, 25]
 
+export type TableFilter<T> = {
+  id: string
+  label: string
+  value: (row: T) => string
+  options: string[]
+}
+
 export function RecordsTable<T extends { id: string }>({
   rows,
   columns,
@@ -40,6 +47,7 @@ export function RecordsTable<T extends { id: string }>({
   filterLabel,
   filterValue,
   filterOptions,
+  filters,
   details,
   onEdit,
   onDelete,
@@ -57,6 +65,7 @@ export function RecordsTable<T extends { id: string }>({
   filterLabel?: string
   filterValue?: (row: T) => string
   filterOptions?: string[]
+  filters?: TableFilter<T>[]
   details?: (row: T) => { title: string; fields: { label: string; value: string }[] }
   onEdit?: (row: T) => void
   onDelete?: (row: T) => void
@@ -64,7 +73,12 @@ export function RecordsTable<T extends { id: string }>({
 }) {
   const hasActions = Boolean(details || onEdit || onDelete)
   const [query, setQuery] = useState("")
-  const [filter, setFilter] = useState("all")
+  const [activeFilters, setActiveFilters] = useState<Record<string, string>>({})
+  const tableFilters = filters ?? (
+    filterOptions && filterValue
+      ? [{ id: "default", label: filterLabel ?? "All", value: filterValue, options: filterOptions }]
+      : []
+  )
   const [sort, setSort] = useState<{ id: string; direction: "asc" | "desc" } | null>(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(initialPageSize)
@@ -74,8 +88,11 @@ export function RecordsTable<T extends { id: string }>({
     const needle = query.trim().toLowerCase()
     let next = rows.filter((row) => {
       const matchesQuery = !needle || searchText(row).toLowerCase().includes(needle)
-      const matchesFilter = !filterValue || filter === "all" || filterValue(row) === filter
-      return matchesQuery && matchesFilter
+      const matchesFilters = tableFilters.every((item) => {
+        const selected = activeFilters[item.id] ?? "all"
+        return selected === "all" || item.value(row) === selected
+      })
+      return matchesQuery && matchesFilters
     })
     if (sort) {
       const column = columns.find((item) => item.id === sort.id)
@@ -89,7 +106,7 @@ export function RecordsTable<T extends { id: string }>({
       }
     }
     return next
-  }, [columns, filter, filterValue, query, rows, searchText, sort])
+  }, [activeFilters, columns, query, rows, searchText, sort, tableFilters])
 
   const pages = pagination ? Math.max(1, Math.ceil(filtered.length / pageSize)) : 1
   const currentPage = pagination ? Math.min(page, pages) : 1
@@ -141,31 +158,35 @@ export function RecordsTable<T extends { id: string }>({
               {filtered.length} model{filtered.length === 1 ? "" : "s"}
             </span>
           )}
-          {filterOptions && filterOptions.length > 0 ? (
-            <Select
-              value={filter}
-              items={[
-                { value: "all", label: filterLabel ?? "All" },
-                ...filterOptions.map((option) => ({ value: option, label: option })),
-              ]}
-              onValueChange={(value) => {
-                setFilter(value ?? "all")
-                setPage(1)
-              }}
-            >
-              <SelectTrigger className="h-9 w-full sm:w-52" aria-label={filterLabel}>
-                <SelectValue placeholder={filterLabel} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{filterLabel ?? "All"}</SelectItem>
-                {filterOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : null}
+          {tableFilters.map((item) => {
+            const selected = activeFilters[item.id] ?? "all"
+            return (
+              <Select
+                key={item.id}
+                value={selected}
+                items={[
+                  { value: "all", label: item.label },
+                  ...item.options.map((option) => ({ value: option, label: option })),
+                ]}
+                onValueChange={(value) => {
+                  setActiveFilters((current) => ({ ...current, [item.id]: value ?? "all" }))
+                  setPage(1)
+                }}
+              >
+                <SelectTrigger className="h-9 w-full sm:w-48" aria-label={item.label}>
+                  <SelectValue placeholder={item.label} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{item.label}</SelectItem>
+                  {item.options.map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )
+          })}
         </div>
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

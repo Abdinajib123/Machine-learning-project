@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { countBy, usePredictions } from "@/lib/use-predictions"
 
 const riskOrder = ["Low Risk", "Moderate Risk", "High Risk"] as const
+const grades = ["A", "B", "C", "D", "E", "F", "G"]
+const classes = ["Default", "Non-Default"]
 const riskIcons = {
   "Low Risk": ShieldCheck,
   "Moderate Risk": Gauge,
@@ -52,6 +54,11 @@ export default function PredictionAnalyticsPage() {
         rows={rows}
         searchPlaceholder="Search prediction or applicant"
         searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade}`}
+        filters={[
+          { id: "risk", label: "All risk categories", value: (row) => row.risk, options: [...riskOrder] },
+          { id: "class", label: "All predicted classes", value: (row) => row.prediction, options: classes },
+          { id: "grade", label: "All grades", value: (row) => row.grade, options: grades },
+        ]}
         columns={[
           { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
           { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },

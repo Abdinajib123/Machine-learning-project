@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { usePredictions } from "@/lib/use-predictions"
 
 const risks = ["Low Risk", "Moderate Risk", "High Risk"]
+const grades = ["A", "B", "C", "D", "E", "F", "G"]
+const classes = ["Default", "Non-Default"]
 
 export default function HistoryPage() {
   const { rows, loading, error } = usePredictions()
@@ -22,10 +24,12 @@ export default function HistoryPage() {
         <RecordsTable
           rows={rows}
           searchPlaceholder="Search prediction or applicant"
-          searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade}`}
-          filterLabel="All risk categories"
-          filterValue={(row) => row.risk}
-          filterOptions={risks}
+          searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade} ${row.purpose}`}
+          filters={[
+            { id: "risk", label: "All risk categories", value: (row) => row.risk, options: risks },
+            { id: "class", label: "All predicted classes", value: (row) => row.prediction, options: classes },
+            { id: "grade", label: "All grades", value: (row) => row.grade, options: grades },
+          ]}
           columns={[
             { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
             { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },
