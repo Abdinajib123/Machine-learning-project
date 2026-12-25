@@ -26,6 +26,7 @@ export type PredictionRecord = {
   personIncome: number
   personHomeOwnership: string
   loanIntent: string
+  loanGrade: string
   loanAmnt: number
   predictionLabel: string
   defaultProbability: number

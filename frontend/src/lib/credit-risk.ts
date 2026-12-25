@@ -35,7 +35,6 @@ export type ApplicantRequest = {
   person_home_ownership: HomeOwnership
   person_emp_length: number | null
   loan_intent: LoanIntent
-  loan_grade: LoanGrade
   loan_amnt: number
   loan_int_rate: number | null
   cb_person_default_on_file: DefaultOnFile
@@ -49,6 +48,7 @@ export type PredictionResponse = {
   default_probability: number
   non_default_probability: number
   risk_category: string
+  loan_grade: LoanGrade
 }
 
 export type ApplicantFormValues = {
@@ -57,7 +57,6 @@ export type ApplicantFormValues = {
   person_home_ownership: HomeOwnership | ""
   person_emp_length: string
   loan_intent: LoanIntent | ""
-  loan_grade: LoanGrade | ""
   loan_amnt: string
   loan_int_rate: string
   cb_person_default_on_file: DefaultOnFile | ""
@@ -71,7 +70,6 @@ export const EMPTY_APPLICANT: ApplicantFormValues = {
   person_home_ownership: "",
   person_emp_length: "",
   loan_intent: "",
-  loan_grade: "",
   loan_amnt: "",
   loan_int_rate: "",
   cb_person_default_on_file: "",
@@ -85,12 +83,11 @@ export const SAMPLE_APPLICANT: ApplicantFormValues = {
   person_home_ownership: "RENT",
   person_emp_length: "5",
   loan_intent: "EDUCATION",
-  loan_grade: "B",
   loan_amnt: "10000",
   loan_int_rate: "10.5",
   cb_person_default_on_file: "N",
   cb_person_cred_hist_length: "6",
-  loan_share_percent: "17",
+  loan_share_percent: "16.67",
 }
 
 export type FieldErrors = Partial<Record<keyof ApplicantFormValues, string>>
@@ -136,10 +133,6 @@ export function parseApplicant(
     errors.loan_intent = "Choose why the loan is needed."
   }
 
-  if (!values.loan_grade) {
-    errors.loan_grade = "Choose a loan grade."
-  }
-
   const amount = parseRequiredNumber(values.loan_amnt, {
     label: "Loan amount",
     minExclusive: 0,
@@ -162,11 +155,10 @@ export function parseApplicant(
   })
   if (typeof history === "string") errors.cb_person_cred_hist_length = history
 
-  const share = parseRequiredNumber(values.loan_share_percent, {
-    label: "Share of income",
-    min: 0,
-  })
-  if (typeof share === "string") errors.loan_share_percent = share
+  const share = suggestedSharePercent(values.person_income, values.loan_amnt)
+  if (!share || typeof income === "string" || typeof amount === "string") {
+    errors.loan_share_percent = "Enter a valid annual income and loan amount."
+  }
 
   if (Object.keys(errors).length > 0) {
     return { errors }
@@ -179,12 +171,11 @@ export function parseApplicant(
       person_home_ownership: values.person_home_ownership as HomeOwnership,
       person_emp_length: employment as number | null,
       loan_intent: values.loan_intent as LoanIntent,
-      loan_grade: values.loan_grade as LoanGrade,
       loan_amnt: amount as number,
       loan_int_rate: rate as number | null,
       cb_person_default_on_file: values.cb_person_default_on_file as DefaultOnFile,
       cb_person_cred_hist_length: history as number,
-      loan_percent_income: (share as number) / 100,
+      loan_percent_income: (amount as number) / (income as number),
     },
   }
 }

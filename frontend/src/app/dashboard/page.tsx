@@ -68,7 +68,7 @@ export default function DashboardPage() {
         />
         <ShareChart
           title="Risk distribution"
-          description="Low, medium, and high risk on saved predictions."
+          description="Low, moderate, and high risk on saved predictions."
           data={countBy(rows, (row) => row.risk)}
         />
       </div>
@@ -84,11 +84,12 @@ export default function DashboardPage() {
           rows={recent}
           searchId="recent-predictions-search"
           searchPlaceholder="Search prediction or applicant"
-          searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk}`}
+          searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade}`}
           columns={[
             { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
             { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },
             { id: "prediction", header: "Prediction", cell: (row) => row.prediction, sortValue: (row) => row.prediction },
+            { id: "grade", header: "Assigned grade", cell: (row) => row.grade, sortValue: (row) => row.grade },
             {
               id: "risk",
               header: "Risk category",
@@ -108,6 +109,7 @@ export default function DashboardPage() {
             fields: [
               { label: "Applicant", value: row.applicant },
               { label: "Prediction", value: row.prediction },
+              { label: "Assigned grade", value: row.grade },
               { label: "Risk", value: row.risk },
               { label: "Default probability", value: `${row.defaultProbability.toFixed(2)}%` },
               { label: "Date", value: row.date },

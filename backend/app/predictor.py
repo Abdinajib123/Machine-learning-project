@@ -9,6 +9,8 @@ import sklearn._loss as sklearn_loss
 from pathlib import Path
 from typing import Any
 
+from app.dataset_analysis import clean_training_frame, dataset_csv_path
+
 
 def _apply_sklearn_unpickle_compat() -> None:
     """Allow joblib models trained on scikit-learn 1.6.x to load on newer builds."""
@@ -31,6 +33,7 @@ MODEL_PATH = BASE_DIR / "models" / "credit_risk_model.joblib"
 _model_package: dict[str, Any] | None = None
 _default_class_index: int | None = None
 _non_default_class_index: int | None = None
+_grade_by_rate: dict[float, str] | None = None
 
 
 class ModelNotReadyError(RuntimeError):
@@ -86,6 +89,48 @@ def get_feature_columns() -> list[str] | None:
         return None
 
 
+def _load_grade_by_rate() -> dict[float, str]:
+    """Most common cleaned-training grade for each interest rate."""
+    global _grade_by_rate
+    if _grade_by_rate is not None:
+        return _grade_by_rate
+
+    path = dataset_csv_path()
+    if not path.is_file():
+        raise ModelNotReadyError(
+            f"Training data not found at {path}. "
+            "Place credit_risk_dataset.csv in backend/data/."
+        )
+
+    cleaned = clean_training_frame(pd.read_csv(path))
+    frame = cleaned.dropna(subset=["loan_grade", "loan_int_rate"]).copy()
+    frame["loan_int_rate"] = frame["loan_int_rate"].round(2)
+
+    chosen: dict[float, str] = {}
+    for rate, group in frame.groupby("loan_int_rate"):
+        counts = group["loan_grade"].value_counts()
+        top = int(counts.iloc[0])
+        tied = sorted(str(grade) for grade, count in counts.items() if int(count) == top)
+        chosen[float(rate)] = tied[0]
+
+    if not chosen:
+        raise ModelNotReadyError(
+            "Training data has no interest rates to assign a loan grade."
+        )
+
+    _grade_by_rate = chosen
+    return _grade_by_rate
+
+
+def assign_loan_grade(interest_rate: float) -> str:
+    lookup = _load_grade_by_rate()
+    rate = round(float(interest_rate), 2)
+    if rate in lookup:
+        return lookup[rate]
+    nearest = min(lookup, key=lambda known: (abs(known - rate), known))
+    return lookup[nearest]
+
+
 def preprocess_applicant(applicant_data: dict) -> pd.DataFrame:
     package = _load_model_package()
     feature_columns = package["feature_columns"]
@@ -132,10 +177,41 @@ def preprocess_applicant(applicant_data: dict) -> pd.DataFrame:
     return df
 
 
+# Presentation thresholds only. The model prediction itself is unchanged.
+LOW_RISK_BELOW = 0.10
+HIGH_RISK_FROM = 0.30
+
+
+def risk_category_for(default_probability: float) -> str:
+    if default_probability < LOW_RISK_BELOW:
+        return "Low Risk"
+    if default_probability < HIGH_RISK_FROM:
+        return "Moderate Risk"
+    return "High Risk"
+
+
 def predict_credit_risk(applicant_data: dict) -> dict:
     package = _load_model_package()
     model = package["model"]
-    processed_data = preprocess_applicant(applicant_data)
+
+    income = float(applicant_data["person_income"])
+    amount = float(applicant_data["loan_amnt"])
+    if income <= 0 or amount <= 0:
+        raise ValueError("Annual income and loan amount must be greater than zero.")
+
+    rate = applicant_data.get("loan_int_rate")
+    if rate is None:
+        rate = package["imputation_values"]["loan_int_rate"]
+    grade = assign_loan_grade(float(rate))
+
+    # Training feature is the ratio, not a percentage.
+    # Grade is assigned from the cleaned training rates.
+    scored = {
+        **applicant_data,
+        "loan_percent_income": amount / income,
+        "loan_grade": grade,
+    }
+    processed_data = preprocess_applicant(scored)
 
     prediction = int(model.predict(processed_data)[0])
     probabilities = model.predict_proba(processed_data)[0]
@@ -145,18 +221,14 @@ def predict_credit_risk(applicant_data: dict) -> dict:
 
     prediction_label = "Default" if prediction == 1 else "Non-Default"
 
-    # Demo risk thresholds — not calibrated production cutoffs
-    if default_probability < 0.20:
-        risk_category = "Low Risk"
-    elif default_probability < 0.50:
-        risk_category = "Medium Risk"
-    else:
-        risk_category = "High Risk"
+    default_percent = round(default_probability * 100, 2)
+    non_default_percent = round(100 - default_percent, 2)
 
     return {
         "prediction": prediction,
         "prediction_label": prediction_label,
-        "default_probability": round(default_probability * 100, 2),
-        "non_default_probability": round(non_default_probability * 100, 2),
-        "risk_category": risk_category,
+        "default_probability": default_percent,
+        "non_default_probability": non_default_percent,
+        "risk_category": risk_category_for(default_probability),
+        "loan_grade": grade,
     }

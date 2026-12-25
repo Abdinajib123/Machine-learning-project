@@ -17,7 +17,7 @@ app = FastAPI(
     title="Credit Risk Prediction API",
     description=(
         "Machine Learning API for Credit Risk Assessment. "
-        "Risk categories use demo thresholds (20% / 50%) and are not "
+        "Risk categories use presentation thresholds (10% / 30%) and are not "
         "calibrated production default rates."
     ),
     version="1.0.0",

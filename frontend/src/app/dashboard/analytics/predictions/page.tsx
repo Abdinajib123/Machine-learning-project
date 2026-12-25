@@ -9,10 +9,10 @@ import { KpiCard } from "@/components/admin/stat-card"
 import { Badge } from "@/components/ui/badge"
 import { countBy, usePredictions } from "@/lib/use-predictions"
 
-const riskOrder = ["Low Risk", "Medium Risk", "High Risk"] as const
+const riskOrder = ["Low Risk", "Moderate Risk", "High Risk"] as const
 const riskIcons = {
   "Low Risk": ShieldCheck,
-  "Medium Risk": Gauge,
+  "Moderate Risk": Gauge,
   "High Risk": ShieldAlert,
 }
 
@@ -40,17 +40,23 @@ export default function PredictionAnalyticsPage() {
           description="Purpose on saved predictions."
           data={countBy(rows, (row) => row.purpose)}
         />
+        <CategoryBars
+          title="Assigned grade"
+          description="Grade assigned from interest rate on saved predictions."
+          data={countBy(rows, (row) => row.grade)}
+        />
         <ShareChart title="Risk distribution" description="Saved form submissions." data={risks} />
       </div>
       {error ? <p className="text-sm text-muted-foreground">{error}</p> : null}
       <RecordsTable
         rows={rows}
         searchPlaceholder="Search prediction or applicant"
-        searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk}`}
+        searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade}`}
         columns={[
           { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
           { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },
           { id: "class", header: "Predicted class", cell: (row) => row.prediction, sortValue: (row) => row.prediction },
+          { id: "grade", header: "Assigned grade", cell: (row) => row.grade, sortValue: (row) => row.grade },
           {
             id: "risk",
             header: "Risk category",
@@ -70,6 +76,7 @@ export default function PredictionAnalyticsPage() {
           fields: [
             { label: "Applicant", value: row.applicant },
             { label: "Predicted class", value: row.prediction },
+            { label: "Assigned grade", value: row.grade },
             { label: "Risk", value: row.risk },
             { label: "Default probability", value: `${row.defaultProbability.toFixed(2)}%` },
             { label: "Purpose", value: row.purpose },

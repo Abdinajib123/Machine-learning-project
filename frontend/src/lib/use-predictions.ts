@@ -17,6 +17,7 @@ export type PredictionView = {
   income: number
   loanAmount: number
   purpose: string
+  grade: string
   home: string
   prediction: string
   risk: string
@@ -43,9 +44,10 @@ export function toPredictionView(row: PredictionRecord): PredictionView {
     income: row.personIncome,
     loanAmount: row.loanAmnt,
     purpose: purposeLabel(row.loanIntent),
+    grade: row.loanGrade,
     home: homeLabel(row.personHomeOwnership),
     prediction: row.predictionLabel,
-    risk: row.riskCategory,
+    risk: row.riskCategory === "Medium Risk" ? "Moderate Risk" : row.riskCategory,
     defaultProbability: row.defaultProbability,
     nonDefaultProbability: row.nonDefaultProbability,
     date,

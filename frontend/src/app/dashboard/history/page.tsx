@@ -5,7 +5,7 @@ import { RecordsTable } from "@/components/admin/records-table"
 import { Badge } from "@/components/ui/badge"
 import { usePredictions } from "@/lib/use-predictions"
 
-const risks = ["Low Risk", "Medium Risk", "High Risk"]
+const risks = ["Low Risk", "Moderate Risk", "High Risk"]
 
 export default function HistoryPage() {
   const { rows, loading, error } = usePredictions()
@@ -22,7 +22,7 @@ export default function HistoryPage() {
         <RecordsTable
           rows={rows}
           searchPlaceholder="Search prediction or applicant"
-          searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk}`}
+          searchText={(row) => `${row.id} ${row.applicant} ${row.prediction} ${row.risk} ${row.grade}`}
           filterLabel="All risk categories"
           filterValue={(row) => row.risk}
           filterOptions={risks}
@@ -30,6 +30,7 @@ export default function HistoryPage() {
             { id: "id", header: "Prediction ID", cell: (row) => row.id, sortValue: (row) => row.id },
             { id: "applicant", header: "Applicant", cell: (row) => row.applicant, sortValue: (row) => row.applicant },
             { id: "class", header: "Predicted class", cell: (row) => row.prediction, sortValue: (row) => row.prediction },
+            { id: "grade", header: "Assigned grade", cell: (row) => row.grade, sortValue: (row) => row.grade },
             {
               id: "default",
               header: "Default probability",
@@ -55,6 +56,7 @@ export default function HistoryPage() {
             fields: [
               { label: "Applicant", value: row.applicant },
               { label: "Predicted class", value: row.prediction },
+              { label: "Assigned grade", value: row.grade },
               { label: "Default probability", value: `${row.defaultProbability.toFixed(2)}%` },
               { label: "Non-default probability", value: `${row.nonDefaultProbability.toFixed(2)}%` },
               { label: "Risk", value: row.risk },

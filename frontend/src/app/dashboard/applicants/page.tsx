@@ -20,7 +20,7 @@ export default function ApplicantsPage() {
         <RecordsTable
           rows={rows}
           searchPlaceholder="Search applicant, purpose, or home"
-          searchText={(row) => `${row.id} ${row.applicant} ${row.purpose} ${row.home}`}
+          searchText={(row) => `${row.id} ${row.applicant} ${row.purpose} ${row.home} ${row.grade}`}
           filterLabel="All purposes"
           filterValue={(row) => row.purpose}
           filterOptions={purposes}
@@ -40,6 +40,7 @@ export default function ApplicantsPage() {
               sortValue: (row) => row.loanAmount,
             },
             { id: "purpose", header: "Loan purpose", cell: (row) => row.purpose, sortValue: (row) => row.purpose },
+            { id: "grade", header: "Assigned grade", cell: (row) => row.grade, sortValue: (row) => row.grade },
             { id: "home", header: "Home ownership", cell: (row) => row.home, sortValue: (row) => row.home },
             { id: "registered", header: "Submitted", cell: (row) => row.date, sortValue: (row) => row.date },
           ]}
@@ -50,6 +51,7 @@ export default function ApplicantsPage() {
               { label: "Annual income", value: row.income.toLocaleString() },
               { label: "Loan amount", value: row.loanAmount.toLocaleString() },
               { label: "Purpose", value: row.purpose },
+              { label: "Assigned grade", value: row.grade },
               { label: "Home", value: row.home },
               { label: "Submitted", value: row.date },
               { label: "Prediction", value: row.prediction },

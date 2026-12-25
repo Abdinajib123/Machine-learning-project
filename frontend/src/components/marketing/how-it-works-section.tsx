@@ -48,7 +48,7 @@ export function HowItWorksSection() {
               href="/prediction"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "mt-8 inline-flex gap-2 bg-[#1a73c7] text-white hover:bg-[#1668b5]",
+                "mt-8 inline-flex gap-2 bg-[#1a3a66] text-white hover:bg-[#0d2244]",
               )}
             >
               Start a prediction

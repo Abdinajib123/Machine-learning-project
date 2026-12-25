@@ -34,7 +34,6 @@ import {
   apiErrorMessage,
   EMPTY_APPLICANT,
   HOME_OWNERSHIP,
-  LOAN_GRADE,
   LOAN_INTENT,
   SAMPLE_APPLICANT,
   suggestedSharePercent,
@@ -43,7 +42,6 @@ import {
   type DefaultOnFile,
   type FieldErrors,
   type HomeOwnership,
-  type LoanGrade,
   type LoanIntent,
   type PredictionResponse,
 } from "@/lib/credit-risk"
@@ -57,15 +55,12 @@ const controlClass = "h-11 bg-white"
 
 export function CreditRiskForm() {
   const [values, setValues] = useState<ApplicantFormValues>(EMPTY_APPLICANT)
-  const [shareLocked, setShareLocked] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [pending, setPending] = useState(false)
   const [result, setResult] = useState<PredictionResponse | null>(null)
   const [requestError, setRequestError] = useState<string | null>(null)
   const [showResults, setShowResults] = useState(false)
   const [health, setHealth] = useState<HealthState>({ kind: "loading" })
-
-  const suggested = suggestedSharePercent(values.person_income, values.loan_amnt)
 
   useEffect(() => {
     let cancelled = false
@@ -92,10 +87,12 @@ export function CreditRiskForm() {
   ) {
     const draft = { ...values, [key]: value }
     const autoShare =
-      !shareLocked && (key === "person_income" || key === "loan_amnt")
+      key === "person_income" || key === "loan_amnt"
         ? suggestedSharePercent(draft.person_income, draft.loan_amnt)
         : null
-    if (autoShare) draft.loan_share_percent = autoShare
+    if (key === "person_income" || key === "loan_amnt") {
+      draft.loan_share_percent = autoShare ?? ""
+    }
 
     setValues(draft)
     setErrors((current) => {
@@ -111,30 +108,16 @@ export function CreditRiskForm() {
 
   function loadSample() {
     setValues(SAMPLE_APPLICANT)
-    setShareLocked(true)
     setErrors({})
     setRequestError(null)
   }
 
   function clearForm() {
     setValues(EMPTY_APPLICANT)
-    setShareLocked(false)
     setErrors({})
     setResult(null)
     setRequestError(null)
     setShowResults(false)
-  }
-
-  function useCalculatedShare() {
-    if (!suggested) return
-    setShareLocked(false)
-    setValues((current) => ({ ...current, loan_share_percent: suggested }))
-    setErrors((current) => {
-      if (!current.loan_share_percent) return current
-      const next = { ...current }
-      delete next.loan_share_percent
-      return next
-    })
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -165,7 +148,6 @@ export function CreditRiskForm() {
     }
   }
 
-  const grades = Object.keys(LOAN_GRADE) as LoanGrade[]
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
@@ -274,60 +256,18 @@ export function CreditRiskForm() {
                   <Input
                     id="loan_share_percent"
                     className={cn(controlClass, "pr-8")}
-                    type="number"
+                    type="text"
                     inputMode="decimal"
-                    min={0}
-                    step="0.01"
-                    placeholder={suggested ?? "17"}
+                    readOnly
+                    placeholder="Calculated"
                     value={values.loan_share_percent}
                     aria-invalid={Boolean(errors.loan_share_percent)}
-                    onChange={(event) => {
-                      setShareLocked(true)
-                      update("loan_share_percent", event.target.value)
-                    }}
                   />
                   <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground">
                     %
                   </span>
                 </div>
-                {shareLocked && suggested ? (
-                  <button
-                    type="button"
-                    className="w-fit text-sm text-primary underline-offset-4 hover:underline"
-                    onClick={useCalculatedShare}
-                  >
-                    Use {suggested}%
-                  </button>
-                ) : null}
                 <FieldError>{errors.loan_share_percent}</FieldError>
-              </Field>
-              <Field
-                className="sm:col-span-2"
-                data-invalid={Boolean(errors.loan_grade)}
-              >
-                <FieldLabel>Grade</FieldLabel>
-                <div className="grid grid-cols-7 gap-1.5">
-                  {grades.map((grade) => {
-                    const selected = values.loan_grade === grade
-                    return (
-                      <button
-                        key={grade}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => update("loan_grade", grade)}
-                        className={cn(
-                          "h-11 rounded-lg border text-sm font-medium transition-colors",
-                          selected
-                            ? "border-[#0d2244] bg-[#0d2244] text-white"
-                            : "border-border bg-white hover:bg-muted/60",
-                        )}
-                      >
-                        {grade}
-                      </button>
-                    )
-                  })}
-                </div>
-                <FieldError>{errors.loan_grade}</FieldError>
               </Field>
             </FieldGroup>
           </FieldSet>
@@ -616,7 +556,7 @@ function ResultPanel({
         </ChartContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-1">
           <span className="text-3xl font-semibold tracking-tight text-[#0d2244] tabular-nums">
-            {result.default_probability.toFixed(1)}%
+            {result.default_probability.toFixed(2)}%
           </span>
           <span className="text-xs text-muted-foreground">default</span>
         </div>
@@ -626,13 +566,13 @@ function ResultPanel({
         <div className="rounded-xl border border-[#e3eaf3] bg-white px-3 py-2.5 shadow-sm">
           <dt className="text-xs text-muted-foreground">Default</dt>
           <dd className="mt-0.5 font-semibold text-[#0d2244] tabular-nums">
-            {result.default_probability.toFixed(1)}%
+            {result.default_probability.toFixed(2)}%
           </dd>
         </div>
         <div className="rounded-xl border border-[#e3eaf3] bg-white px-3 py-2.5 shadow-sm">
           <dt className="text-xs text-muted-foreground">Non-default</dt>
           <dd className="mt-0.5 font-semibold text-[#0d2244] tabular-nums">
-            {result.non_default_probability.toFixed(1)}%
+            {result.non_default_probability.toFixed(2)}%
           </dd>
         </div>
       </dl>
@@ -644,7 +584,7 @@ function riskTone(category: string) {
   if (category === "Low Risk") {
     return { text: "text-emerald-700" }
   }
-  if (category === "Medium Risk") {
+  if (category === "Moderate Risk") {
     return { text: "text-amber-700" }
   }
   return { text: "text-rose-700" }

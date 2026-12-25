@@ -16,7 +16,7 @@ const applicantSchema = z.object({
     "DEBTCONSOLIDATION",
     "HOMEIMPROVEMENT",
   ]),
-  loan_grade: z.enum(["A", "B", "C", "D", "E", "F", "G"]),
+  loan_grade: z.enum(["A", "B", "C", "D", "E", "F", "G"]).optional(),
   loan_amnt: z.number().gt(0),
   loan_int_rate: z.number().gte(0).nullable(),
   cb_person_default_on_file: z.enum(["N", "Y"]),
@@ -30,6 +30,7 @@ const predictionSchema = z.object({
   default_probability: z.number(),
   non_default_probability: z.number(),
   risk_category: z.string(),
+  loan_grade: z.enum(["A", "B", "C", "D", "E", "F", "G"]),
 })
 
 function safeMessage(error: unknown) {
@@ -84,7 +85,7 @@ export async function createPrediction(req: Request, res: Response) {
         personHomeOwnership: applicant.person_home_ownership,
         personEmpLength: applicant.person_emp_length,
         loanIntent: applicant.loan_intent,
-        loanGrade: applicant.loan_grade,
+        loanGrade: result.loan_grade,
         loanAmnt: applicant.loan_amnt,
         loanIntRate: applicant.loan_int_rate,
         cbPersonDefaultOnFile: applicant.cb_person_default_on_file,

@@ -105,13 +105,14 @@ export async function exportApplicantsReport() {
   const { data } = await listPredictions()
   const rows = data.map(toPredictionView)
   const body = rowsToCsv(
-    ["Applicant ID", "Age", "Annual income", "Loan amount", "Loan purpose", "Home ownership", "Submitted"],
+    ["Applicant ID", "Age", "Annual income", "Loan amount", "Loan purpose", "Assigned grade", "Home ownership", "Submitted"],
     rows.map((row) => [
       row.applicant,
       row.age,
       row.income,
       row.loanAmount,
       row.purpose,
+      row.grade,
       row.home,
       row.date,
     ]),
@@ -130,6 +131,7 @@ export async function exportPredictionAnalyticsReport() {
       "Income",
       "Loan amount",
       "Purpose",
+      "Assigned grade",
       "Home ownership",
       "Predicted class",
       "Risk category",
@@ -144,6 +146,7 @@ export async function exportPredictionAnalyticsReport() {
       row.income,
       row.loanAmount,
       row.purpose,
+      row.grade,
       row.home,
       row.prediction,
       row.risk,

@@ -17,7 +17,7 @@ const STAT_LABEL_CLASS =
 
 export function HeroSection() {
   return (
-    <section className="relative isolate overflow-hidden bg-[#f6f9fd]">
+    <section id="hero" className="relative isolate scroll-mt-20 overflow-hidden bg-[#f6f9fd]">
       <HeroBgLayer />
 
       <div className="relative mx-auto flex min-h-[min(420px,72vh)] max-w-[82rem] flex-col justify-center px-5 py-12 sm:px-8 sm:py-16 lg:py-20">

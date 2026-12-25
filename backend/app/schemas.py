@@ -23,7 +23,7 @@ class ApplicantRequest(BaseModel):
         "HOMEIMPROVEMENT"
     ]
 
-    loan_grade: Literal["A", "B", "C", "D", "E", "F", "G"]
+    loan_grade: Literal["A", "B", "C", "D", "E", "F", "G"] | None = None
 
     loan_amnt: float = Field(gt=0)
 
@@ -42,3 +42,4 @@ class PredictionResponse(BaseModel):
     default_probability: float
     non_default_probability: float
     risk_category: str
+    loan_grade: Literal["A", "B", "C", "D", "E", "F", "G"]
